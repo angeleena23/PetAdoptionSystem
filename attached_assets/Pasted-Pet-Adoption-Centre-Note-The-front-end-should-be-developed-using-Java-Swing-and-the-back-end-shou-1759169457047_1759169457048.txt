@@ -1,0 +1,127 @@
+Pet Adoption Centre
+
+Note: The front-end should be developed using Java Swing, and the back-end should use JDBC with MySQL.
+
+HOMESCREEN
+
+The application is designed for three types of users:
+
+Staff (who also act as admins)
+
+Adopters (who can adopt pets)
+
+Donators (who donate pets)
+
+Each user type has a unique login ID format:
+
+Staff: ST followed by a number (e.g., ST001, ST002)
+
+Donator: DO followed by a number (e.g., DO001, DO002)
+
+Adopter: AD followed by a number (e.g., AD001, AD002)
+
+Initially, add one staff profile with:
+
+Username: ST001
+
+Password: staff
+
+The staff user acts as an admin and has full access to all data (users, pets, and requests).
+
+When the application is launched, a Login/Sign Up window should appear (reference: PET ADOPTION.png).
+
+If the user already has an account, they can log in using their username and password.
+
+A link such as “New here? Sign up!” should be displayed near the login button.
+
+During sign up, the following details should be collected:
+
+Name
+
+Phone number
+
+Email ID
+
+State
+
+Country
+
+Preferred pet (Dog, Cat, Rabbit, Love Birds)
+
+Username
+
+For the username creation:
+
+A popup should ask whether the user is signing up as an Adopter or a Donator.
+
+If Adopter is selected → username should start with AD followed by three digits (e.g., AD123).
+
+If Donator is selected → username should start with DO followed by three digits (e.g., DO123).
+
+Usernames must be unique.
+
+STAFF PANEL
+
+If a staff member logs in, the dashboard should resemble the attached design.
+
+Features available to staff:
+
+View Pet Profiles → Opens a new frame showing all pets with details such as:
+
+Name
+
+Type (Dog, Cat, Rabbit, Love Birds)
+
+Breed (e.g., Labrador, Doberman, Persian Cat)
+
+Age
+
+Medical conditions (if any)
+
+Weight
+
+Pending Requests → Displays adoption requests made by adopters.
+
+Add New Pet → Opens a form where staff can add a new pet with details (name, age, gender, breed, medical condition, donator info, etc.).
+
+All User Profiles → Shows details of all registered users (adopters and donators).
+
+ADOPTER PANEL
+
+If an adopter logs in, the dashboard should resemble the attached design.
+
+Features available to adopters:
+
+Self Details → Edit personal information (name, age, phone number, state, country).
+
+Preferred Pets → Enter preferences for pets (age, breed, type, trained/untrained for dogs, gender).
+
+Search Engine → Browse all pet profiles with details.
+
+Pending Requests → View adoption requests they have made. They can also delete requests here.
+
+Approved Requests → View adoption requests that have been approved by donators.
+
+DONATOR PANEL
+
+If a donator logs in, the dashboard should resemble the attached design.
+
+Features available to donators:
+
+Self Details → Edit personal information (name, age, phone number, state, country).
+
+About Pets → Add details of pets they wish to donate, including:
+
+Type (Dog, Cat, Rabbit, Love Birds)
+
+Age
+
+Gender
+
+Trained/Untrained (for dogs)
+
+Vaccination details
+
+Medical conditions (if any)
+
+Pending Requests → View adoption requests made by adopters for their pets.
