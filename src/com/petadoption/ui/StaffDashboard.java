@@ -31,165 +31,145 @@ public class StaffDashboard extends JFrame {
         titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
         mainPanel.add(titleLabel, BorderLayout.NORTH);
         
-        JPanel cardsPanel = new JPanel(new GridBagLayout());
+        JPanel cardsPanel = new JPanel(new GridLayout(2, 2, 50, 50)); 
         cardsPanel.setBackground(new Color(52, 84, 139));
         cardsPanel.setBorder(BorderFactory.createEmptyBorder(50, 50, 50, 50));
         
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(20, 20, 20, 20);
-        gbc.fill = GridBagConstraints.BOTH;
-        gbc.weightx = 1;
-        gbc.weighty = 1;
+        // 1. Add Pet Card
+        JPanel addPetCard = createCard("Add Pet", "List a new pet for adoption.", Color.WHITE, new Color(52, 84, 139));
+        addPetCard.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                showAddPetDialog();
+            }
+        });
+        cardsPanel.add(addPetCard);
         
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        cardsPanel.add(createCard("pet profiles", e -> showPetProfiles()), gbc);
+        // 2. View All Pets Card
+        JPanel viewPetsCard = createCard("View All Pets", "See all pets in the system.", Color.WHITE, new Color(52, 84, 139));
+        viewPetsCard.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                showViewAllPets();
+            }
+        });
+        cardsPanel.add(viewPetsCard);
+
+        // 3. View Adoption Requests Card
+        JPanel viewRequestsCard = createCard("View All Adoption Requests", "Check all pending requests.", Color.WHITE, new Color(52, 84, 139));
+        viewRequestsCard.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                showViewAllRequests();
+            }
+        });
+        cardsPanel.add(viewRequestsCard);
         
-        gbc.gridx = 1;
-        cardsPanel.add(createCard("pending requests", e -> showPendingRequests()), gbc);
-        
-        gbc.gridx = 2;
-        cardsPanel.add(createCard("add new pet profiles", e -> showAddPetDialog()), gbc);
-        
-        gbc.gridx = 1;
-        gbc.gridy = 1;
-        cardsPanel.add(createCard("all user profiles", e -> showAllUsers()), gbc);
+        // 4. View All Users Card
+        JPanel viewUsersCard = createCard("View All Users", "Manage all system user profiles.", Color.WHITE, new Color(52, 84, 139));
+        viewUsersCard.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                showViewAllUsers();
+            }
+        });
+        cardsPanel.add(viewUsersCard);
         
         mainPanel.add(cardsPanel, BorderLayout.CENTER);
         add(mainPanel);
         setVisible(true);
     }
     
-    private JPanel createCard(String text, java.awt.event.ActionListener action) {
-        JPanel card = new JPanel(new BorderLayout());
-        card.setBackground(new Color(255, 192, 203));
-        card.setPreferredSize(new Dimension(250, 200));
-        card.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        card.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    private JPanel createCard(String title, String description, Color bgColor, Color fgColor) {
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(bgColor);
+        card.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(fgColor, 2),
+            BorderFactory.createEmptyBorder(20, 20, 20, 20)
+        ));
         
-        JLabel label = new JLabel(text, SwingConstants.CENTER);
-        label.setFont(new Font("Arial", Font.PLAIN, 16));
-        label.setForeground(new Color(52, 84, 139));
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        titleLabel.setForeground(fgColor);
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        card.add(titleLabel);
+        card.add(Box.createRigidArea(new Dimension(0, 10)));
         
-        card.add(label, BorderLayout.SOUTH);
-        
-        card.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent e) {
-                action.actionPerformed(null);
-            }
-        });
+        JLabel descLabel = new JLabel("<html><div style='text-align: center;'>" + description + "</div></html>");
+        descLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        descLabel.setForeground(fgColor);
+        descLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        card.add(descLabel);
         
         return card;
     }
     
-    private void showPetProfiles() {
-        JDialog dialog = new JDialog(this, "All Pet Profiles", true);
-        dialog.setSize(1000, 600);
-        dialog.setLocationRelativeTo(this);
-        
-        List<Pet> pets = DatabaseConnection.getAllPets();
-        String[] columnNames = {"ID", "Name", "Type", "Breed", "Age", "Gender", "Weight", "Medical Condition", "Trained", "Vaccination", "Donator", "Status"};
-        DefaultTableModel model = new DefaultTableModel(columnNames, 0);
-        
-        for (Pet pet : pets) {
-            model.addRow(new Object[]{
-                pet.getPetId(), pet.getName(), pet.getType(), pet.getBreed(),
-                pet.getAge(), pet.getGender(), pet.getWeight(), pet.getMedicalCondition(),
-                pet.isTrained() ? "Yes" : "No", pet.getVaccinationStatus(),
-                pet.getDonatorUsername(), pet.getStatus()
-            });
-        }
-        
-        JTable table = new JTable(model);
-        table.setFillsViewportHeight(true);
-        JScrollPane scrollPane = new JScrollPane(table);
-        dialog.add(scrollPane);
-        dialog.setVisible(true);
-    }
-    
-    private void showPendingRequests() {
-        JDialog dialog = new JDialog(this, "All Pending Requests", true);
-        dialog.setSize(1000, 600);
-        dialog.setLocationRelativeTo(this);
-        
-        List<AdoptionRequest> requests = DatabaseConnection.getAllAdoptionRequests();
-        String[] columnNames = {"Request ID", "Adopter", "Adopter Username", "Pet Name", "Pet Type", "Donator", "Status", "Date"};
-        DefaultTableModel model = new DefaultTableModel(columnNames, 0);
-        
-        for (AdoptionRequest req : requests) {
-            model.addRow(new Object[]{
-                req.getRequestId(), req.getAdopterName(), req.getAdopterUsername(),
-                req.getPetName(), req.getPetType(), req.getDonatorUsername(),
-                req.getStatus(), req.getRequestDate()
-            });
-        }
-        
-        JTable table = new JTable(model);
-        table.setFillsViewportHeight(true);
-        JScrollPane scrollPane = new JScrollPane(table);
-        dialog.add(scrollPane);
-        dialog.setVisible(true);
-    }
-    
     private void showAddPetDialog() {
         JDialog dialog = new JDialog(this, "Add New Pet", true);
-        dialog.setSize(500, 700);
+        dialog.setSize(500, 650);
         dialog.setLocationRelativeTo(this);
         
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
         
         JTextField nameField = new JTextField();
-        JComboBox<String> typeCombo = new JComboBox<>(new String[]{"Dog", "Cat", "Rabbit", "Love Birds"});
+        String[] species = {"Dog", "Cat", "Rabbit", "Bird", "Other"};
+        JComboBox<String> speciesCombo = new JComboBox<>(species);
         JTextField breedField = new JTextField();
-        JSpinner ageSpinner = new JSpinner(new SpinnerNumberModel(1, 0, 20, 1));
-        JComboBox<String> genderCombo = new JComboBox<>(new String[]{"Male", "Female"});
-        JTextField weightField = new JTextField();
-        JTextField medicalField = new JTextField();
-        JCheckBox trainedCheck = new JCheckBox("Trained");
-        JTextField vaccinationField = new JTextField();
-        JTextField donatorField = new JTextField();
-        JTextField imageField = new JTextField();
+        JTextField ageField = new JTextField();
+        String[] genders = {"Male", "Female"};
+        JComboBox<String> genderCombo = new JComboBox<>(genders);
+        String[] status = {"Yes", "No"};
+        JComboBox<String> vaccinationCombo = new JComboBox<>(status);
+        JTextField donatorField = new JTextField(); // Staff needs to manually enter donator ID
+        JTextArea descriptionArea = new JTextArea(3, 20); // Medical Condition field
+        descriptionArea.setLineWrap(true);
+        descriptionArea.setWrapStyleWord(true);
+        JScrollPane scrollPane = new JScrollPane(descriptionArea);
         
-        panel.add(createFormField("Name:", nameField));
-        panel.add(createFormField("Type:", typeCombo));
-        panel.add(createFormField("Breed:", breedField));
-        panel.add(createFormField("Age:", ageSpinner));
-        panel.add(createFormField("Gender:", genderCombo));
-        panel.add(createFormField("Weight (kg):", weightField));
-        panel.add(createFormField("Medical Condition:", medicalField));
-        panel.add(trainedCheck);
-        panel.add(createFormField("Vaccination Status:", vaccinationField));
-        panel.add(createFormField("Donator Username:", donatorField));
-        panel.add(createFormField("Image Path:", imageField));
+        panel.add(createFormField("Name", nameField));
+        panel.add(createFormField("Species/Type", speciesCombo));
+        panel.add(createFormField("Breed", breedField));
+        panel.add(createFormField("Age (in years)", ageField));
+        panel.add(createFormField("Gender", genderCombo));
+        panel.add(createFormField("Vaccination Status", vaccinationCombo));
+        panel.add(createFormField("Donator ID (e.g., DN001)", donatorField));
+        panel.add(createFormField("Medical Condition/Description", scrollPane));
         
         JButton addButton = new JButton("Add Pet");
-        addButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         addButton.addActionListener(e -> {
-            Pet pet = new Pet(nameField.getText(), typeCombo.getSelectedItem().toString(),
-                breedField.getText(), (Integer)ageSpinner.getValue(),
-                genderCombo.getSelectedItem().toString(), Double.parseDouble(weightField.getText()),
-                medicalField.getText(), trainedCheck.isSelected(), vaccinationField.getText(),
-                donatorField.getText(), imageField.getText());
-            
-            if (DatabaseConnection.addPet(pet)) {
-                JOptionPane.showMessageDialog(dialog, "Pet added successfully!");
-                dialog.dispose();
-            } else {
-                JOptionPane.showMessageDialog(dialog, "Failed to add pet", "Error", JOptionPane.ERROR_MESSAGE);
+            try {
+                int age = Integer.parseInt(ageField.getText());
+                
+                Pet newPet = new Pet(
+                    nameField.getText(), speciesCombo.getSelectedItem().toString(), 
+                    breedField.getText(), age, genderCombo.getSelectedItem().toString(),
+                    1.0, descriptionArea.getText(), false, 
+                    vaccinationCombo.getSelectedItem().toString(), 
+                    donatorField.getText(), 
+                    "" // IMAGE PATH IS NOW EMPTY STRING
+                );
+                
+                if (DatabaseConnection.addPet(newPet)) {
+                    JOptionPane.showMessageDialog(dialog, "Pet added successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                    dialog.dispose();
+                } else {
+                    JOptionPane.showMessageDialog(dialog, "Failed to add pet (database error or invalid Donator ID).", "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(dialog, "Please enter a valid number for age.", "Input Error", JOptionPane.ERROR_MESSAGE);
             }
         });
         
         panel.add(Box.createRigidArea(new Dimension(0, 20)));
         panel.add(addButton);
         
-        JScrollPane scrollPane = new JScrollPane(panel);
-        dialog.add(scrollPane);
+        JScrollPane mainScrollPane = new JScrollPane(panel);
+        mainScrollPane.setBorder(BorderFactory.createEmptyBorder());
+        dialog.add(mainScrollPane);
         dialog.setVisible(true);
     }
     
-    private void showAllUsers() {
+    // MODIFIED: Added Delete User functionality
+    private void showViewAllUsers() {
         JDialog dialog = new JDialog(this, "All User Profiles", true);
         dialog.setSize(1000, 600);
         dialog.setLocationRelativeTo(this);
@@ -203,6 +183,86 @@ public class StaffDashboard extends JFrame {
                 user.getUsername(), user.getUserType(), user.getName(),
                 user.getPhone(), user.getEmail(), user.getState(),
                 user.getCountry(), user.getPreferredPet()
+            });
+        }
+        
+        JTable table = new JTable(model);
+        table.setFillsViewportHeight(true);
+        JScrollPane scrollPane = new JScrollPane(table);
+
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
+        
+        // Delete User Panel
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        JButton deleteButton = new JButton("Delete Selected User");
+        
+        deleteButton.addActionListener(e -> {
+            int selectedRow = table.getSelectedRow();
+            if (selectedRow >= 0) {
+                String usernameToDelete = (String) table.getValueAt(selectedRow, 0);
+                
+                int confirm = JOptionPane.showConfirmDialog(dialog, 
+                    "Are you sure you want to delete user " + usernameToDelete + "?\nThis action cannot be undone.", 
+                    "Confirm Deletion", JOptionPane.YES_NO_OPTION);
+                
+                if (confirm == JOptionPane.YES_OPTION) {
+                    if (DatabaseConnection.deleteUser(usernameToDelete)) {
+                        model.removeRow(selectedRow);
+                        JOptionPane.showMessageDialog(dialog, "User " + usernameToDelete + " deleted successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
+                    } else {
+                        JOptionPane.showMessageDialog(dialog, "Failed to delete user. They might have pets or pending requests.", "Error", JOptionPane.ERROR_MESSAGE);
+                    }
+                }
+            } else {
+                JOptionPane.showMessageDialog(dialog, "Please select a user to delete.", "Error", JOptionPane.WARNING_MESSAGE);
+            }
+        });
+        
+        buttonPanel.add(deleteButton);
+        mainPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.add(mainPanel);
+        dialog.setVisible(true);
+    }
+    
+    private void showViewAllPets() {
+        JDialog dialog = new JDialog(this, "All Pets in System", true);
+        dialog.setSize(1000, 600);
+        dialog.setLocationRelativeTo(this);
+        
+        List<Pet> pets = DatabaseConnection.getAllPets();
+        String[] columnNames = {"ID", "Name", "Type", "Breed", "Age", "Gender", "Vax Status", "Donator ID", "Status", "Description"};
+        DefaultTableModel model = new DefaultTableModel(columnNames, 0);
+        
+        for (Pet pet : pets) {
+            model.addRow(new Object[]{
+                pet.getPetId(), pet.getName(), pet.getType(), 
+                pet.getBreed(), pet.getAge(), pet.getGender(), 
+                pet.getVaccinationStatus(), pet.getDonatorUsername(), pet.getStatus(), pet.getMedicalCondition()
+            });
+        }
+        
+        JTable table = new JTable(model);
+        table.setFillsViewportHeight(true);
+        JScrollPane scrollPane = new JScrollPane(table);
+        dialog.add(scrollPane);
+        dialog.setVisible(true);
+    }
+    
+    private void showViewAllRequests() {
+        JDialog dialog = new JDialog(this, "All Adoption Requests", true);
+        dialog.setSize(1200, 600);
+        dialog.setLocationRelativeTo(this);
+        
+        List<AdoptionRequest> requests = DatabaseConnection.getAllAdoptionRequests();
+        String[] columnNames = {"Request ID", "Pet ID", "Pet Name", "Adopter", "Donator", "Status", "Date"};
+        DefaultTableModel model = new DefaultTableModel(columnNames, 0);
+        
+        for (AdoptionRequest req : requests) {
+            model.addRow(new Object[]{
+                req.getRequestId(), req.getPetId(), req.getPetName(), 
+                req.getAdopterUsername(), req.getDonatorUsername(), req.getStatus(), req.getRequestDate()
             });
         }
         

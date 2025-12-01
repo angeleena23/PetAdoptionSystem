@@ -12,214 +12,184 @@ public class LoginFrame extends JFrame {
     
     public LoginFrame() {
         setTitle("Pet Adoption Centre");
-        setSize(1000, 700);
+        setSize(500, 350); // Smaller frame for classic look
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         
-        JPanel mainPanel = new JPanel(new BorderLayout());
-        mainPanel.setBackground(new Color(52, 84, 139));
+        JPanel mainPanel = new JPanel(new GridBagLayout());
+        mainPanel.setBackground(Color.WHITE); // Default background
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         
-        JPanel loginPanel = new JPanel();
-        loginPanel.setBackground(new Color(255, 192, 203));
-        loginPanel.setLayout(new BoxLayout(loginPanel, BoxLayout.Y_AXIS));
-        loginPanel.setBorder(BorderFactory.createEmptyBorder(80, 50, 80, 50));
-        loginPanel.setPreferredSize(new Dimension(400, 700));
+        JLabel titleLabel = new JLabel("PET ADOPTION LOGIN", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        mainPanel.add(titleLabel, gbc);
         
-        JLabel titleLabel = new JLabel("PET ADOPTION");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 32));
-        titleLabel.setForeground(new Color(52, 84, 139));
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        loginPanel.add(titleLabel);
-        loginPanel.add(Box.createRigidArea(new Dimension(0, 50)));
+        // Username Field
+        gbc.gridwidth = 1;
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        mainPanel.add(new JLabel("Username:"), gbc);
+        usernameField = new JTextField(15);
+        gbc.gridx = 1;
+        mainPanel.add(usernameField, gbc);
         
-        usernameField = createStyledTextField("USERNAME");
-        passwordField = createStyledPasswordField("PASSWORD");
+        // Password Field
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        mainPanel.add(new JLabel("Password:"), gbc);
+        passwordField = new JPasswordField(15);
+        gbc.gridx = 1;
+        mainPanel.add(passwordField, gbc);
         
-        loginPanel.add(usernameField);
-        loginPanel.add(Box.createRigidArea(new Dimension(0, 20)));
-        loginPanel.add(passwordField);
-        loginPanel.add(Box.createRigidArea(new Dimension(0, 30)));
+        // Login Button
+        JButton loginButton = new JButton("LOGIN");
+        loginButton.setFont(new Font("Arial", Font.BOLD, 14));
+        loginButton.setBackground(new Color(52, 84, 139));
+        loginButton.setForeground(Color.WHITE);
+        loginButton.setFocusPainted(false);
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        mainPanel.add(loginButton, gbc);
         
-        JButton loginButton = createStyledButton("LOGIN");
-        loginButton.addActionListener(e -> handleLogin());
-        loginPanel.add(loginButton);
-        
-        loginPanel.add(Box.createRigidArea(new Dimension(0, 20)));
-        
-        JLabel signupLabel = new JLabel("New here? Sign up!");
-        signupLabel.setForeground(new Color(52, 84, 139));
-        signupLabel.setFont(new Font("Arial", Font.PLAIN, 14));
-        signupLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        signupLabel.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        signupLabel.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                openSignUpDialog();
+        loginButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                authenticateUser();
             }
         });
-        loginPanel.add(signupLabel);
         
-        mainPanel.add(loginPanel, BorderLayout.EAST);
+        // Signup Button
+        JButton signupButton = new JButton("New User? Register Here");
+        signupButton.setBackground(Color.LIGHT_GRAY);
+        signupButton.setForeground(Color.BLACK);
+        signupButton.setFocusPainted(false);
+        gbc.gridy = 4;
+        mainPanel.add(signupButton, gbc);
+        
+        signupButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                showSignUpDialog();
+            }
+        });
+        
         add(mainPanel);
         setVisible(true);
     }
     
-    private JTextField createStyledTextField(String placeholder) {
-        JTextField field = new JTextField(20);
-        field.setMaximumSize(new Dimension(300, 40));
-        field.setFont(new Font("Arial", Font.PLAIN, 14));
-        field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.WHITE, 2),
-            BorderFactory.createEmptyBorder(5, 10, 5, 10)
-        ));
-        field.setText(placeholder);
-        field.setForeground(Color.GRAY);
-        field.addFocusListener(new FocusAdapter() {
-            public void focusGained(FocusEvent e) {
-                if (field.getText().equals(placeholder)) {
-                    field.setText("");
-                    field.setForeground(Color.BLACK);
-                }
-            }
-            public void focusLost(FocusEvent e) {
-                if (field.getText().isEmpty()) {
-                    field.setText(placeholder);
-                    field.setForeground(Color.GRAY);
-                }
-            }
-        });
-        return field;
-    }
-    
-    private JPasswordField createStyledPasswordField(String placeholder) {
-        JPasswordField field = new JPasswordField(20);
-        field.setMaximumSize(new Dimension(300, 40));
-        field.setFont(new Font("Arial", Font.PLAIN, 14));
-        field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(Color.WHITE, 2),
-            BorderFactory.createEmptyBorder(5, 10, 5, 10)
-        ));
-        field.setEchoChar((char) 0);
-        field.setText(placeholder);
-        field.setForeground(Color.GRAY);
-        field.addFocusListener(new FocusAdapter() {
-            public void focusGained(FocusEvent e) {
-                if (new String(field.getPassword()).equals(placeholder)) {
-                    field.setText("");
-                    field.setForeground(Color.BLACK);
-                    field.setEchoChar('*');
-                }
-            }
-            public void focusLost(FocusEvent e) {
-                if (new String(field.getPassword()).isEmpty()) {
-                    field.setEchoChar((char) 0);
-                    field.setText(placeholder);
-                    field.setForeground(Color.GRAY);
-                }
-            }
-        });
-        return field;
-    }
-    
-    private JButton createStyledButton(String text) {
-        JButton button = new JButton(text);
-        button.setMaximumSize(new Dimension(300, 40));
-        button.setFont(new Font("Arial", Font.BOLD, 14));
-        button.setBackground(Color.WHITE);
-        button.setForeground(new Color(52, 84, 139));
-        button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        button.setAlignmentX(Component.CENTER_ALIGNMENT);
-        return button;
-    }
-    
-    private void handleLogin() {
+    private void authenticateUser() {
         String username = usernameField.getText();
         String password = new String(passwordField.getPassword());
         
-        if (username.equals("USERNAME") || password.equals("PASSWORD") || 
-            username.trim().isEmpty() || password.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter username and password", 
-                "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-        
         User user = DatabaseConnection.authenticateUser(username, password);
+        
         if (user != null) {
-            dispose();
-            switch (user.getUserType()) {
-                case "STAFF":
-                    new StaffDashboard(user);
-                    break;
-                case "ADOPTER":
-                    new AdopterDashboard(user);
-                    break;
-                case "DONATOR":
-                    new DonatorDashboard(user);
-                    break;
+            JOptionPane.showMessageDialog(this, "Login Successful as " + user.getUserType() + "!", "Success", JOptionPane.INFORMATION_MESSAGE);
+            
+            this.dispose(); 
+            
+            if ("ADOPTER".equalsIgnoreCase(user.getUserType())) {
+                new AdopterDashboard(user);
+            } else if ("DONATOR".equalsIgnoreCase(user.getUserType())) {
+                new DonatorDashboard(user);
+            } else if ("STAFF".equalsIgnoreCase(user.getUserType())) {
+                new StaffDashboard(user);
             }
         } else {
-            JOptionPane.showMessageDialog(this, "Invalid username or password", 
-                "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Invalid Username or Password", "Login Failed", JOptionPane.ERROR_MESSAGE);
         }
     }
     
-    private void openSignUpDialog() {
-        JDialog signupDialog = new JDialog(this, "Sign Up", true);
-        signupDialog.setSize(500, 650);
+    private void showSignUpDialog() {
+        JDialog signupDialog = new JDialog(this, "User Registration", true);
+        signupDialog.setSize(500, 700);
         signupDialog.setLocationRelativeTo(this);
         
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
         panel.setBackground(Color.WHITE);
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
         
-        JLabel titleLabel = new JLabel("Create New Account");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        panel.add(titleLabel);
+        // Common Fields
+        JTextField nameField = new JTextField(20);
+        JTextField phoneField = new JTextField(20);
+        JTextField emailField = new JTextField(20);
+        JTextField stateField = new JTextField(20);
+        JTextField countryField = new JTextField(20);
+        
+        // User Type
+        String[] userTypes = {"ADOPTER", "DONATOR"};
+        JComboBox<String> typeCombo = new JComboBox<>(userTypes);
+        
+        // Username and Password
+        JTextField userField = new JTextField(20);
+        JPasswordField passField = new JPasswordField(20);
+        
+        // Preferred Pet Fields (for ADOPTER)
+        String[] petTypes = {"Dog", "Cat", "Rabbit", "Other"};
+        JComboBox<String> petTypeCombo = new JComboBox<>(petTypes);
+        
+        // Age Fields (Keeping the new feature: Years/Months)
+        JTextField ageValueField = new JTextField("0");
+        String[] ageUnits = {"Years", "Months"};
+        JComboBox<String> ageUnitCombo = new JComboBox<>(ageUnits);
+        
+        JPanel agePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        agePanel.setBackground(Color.WHITE);
+        ageValueField.setPreferredSize(new Dimension(50, 30));
+        ageUnitCombo.setPreferredSize(new Dimension(100, 30));
+        agePanel.add(ageValueField);
+        agePanel.add(ageUnitCombo);
+        
+        // Add all fields to the panel
+        panel.add(createFormField("Full Name", nameField));
+        panel.add(createFormField("Phone Number", phoneField));
+        panel.add(createFormField("Email", emailField));
+        panel.add(createFormField("State", stateField));
+        panel.add(createFormField("Country", countryField));
+        
+        panel.add(createFormField("Select Account Type", typeCombo));
+        panel.add(createFormField("Create Username (e.g., AD001)", userField));
+        panel.add(createFormField("Create Password", passField));
+        
+        // Preferred Pet section
+        JPanel preferredPetPanel = new JPanel();
+        preferredPetPanel.setLayout(new BoxLayout(preferredPetPanel, BoxLayout.Y_AXIS));
+        preferredPetPanel.setBackground(Color.WHITE);
+        preferredPetPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        
+        JLabel petHeader = new JLabel("Preferred Pet Information (Adopters Only)");
+        petHeader.setFont(new Font("Arial", Font.BOLD, 14));
+        preferredPetPanel.add(petHeader);
+        preferredPetPanel.add(Box.createRigidArea(new Dimension(0, 10)));
+        
+        preferredPetPanel.add(createFormField("Preferred Pet Type", petTypeCombo));
+        preferredPetPanel.add(createFormField("Preferred Pet Age (Range)", agePanel));
+        
+        panel.add(preferredPetPanel);
         panel.add(Box.createRigidArea(new Dimension(0, 20)));
         
-        JTextField nameField = new JTextField();
-        JTextField phoneField = new JTextField();
-        JTextField emailField = new JTextField();
-        JTextField stateField = new JTextField();
-        JTextField countryField = new JTextField();
-        JComboBox<String> petCombo = new JComboBox<>(new String[]{"Dog", "Cat", "Rabbit", "Love Birds"});
-        JTextField usernameSignupField = new JTextField();
-        JPasswordField passwordSignupField = new JPasswordField();
-        JComboBox<String> userTypeCombo = new JComboBox<>(new String[]{"Adopter", "Donator"});
-        
-        panel.add(createFormField("Name:", nameField));
-        panel.add(createFormField("Phone:", phoneField));
-        panel.add(createFormField("Email:", emailField));
-        panel.add(createFormField("State:", stateField));
-        panel.add(createFormField("Country:", countryField));
-        panel.add(createFormField("Preferred Pet:", petCombo));
-        panel.add(createFormField("User Type:", userTypeCombo));
-        panel.add(createFormField("Username:", usernameSignupField));
-        panel.add(createFormField("Password:", passwordSignupField));
-        
-        JButton registerButton = new JButton("Register");
-        registerButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // Registration Button
+        JButton registerButton = new JButton("REGISTER");
         registerButton.setBackground(new Color(52, 84, 139));
         registerButton.setForeground(Color.WHITE);
-        registerButton.setFont(new Font("Arial", Font.BOLD, 14));
+        registerButton.setFocusPainted(false);
+        registerButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        
         registerButton.addActionListener(e -> {
-            String userType = userTypeCombo.getSelectedItem().toString().toUpperCase();
-            String prefix = userType.equals("ADOPTER") ? "AD" : "DO";
-            String fullUsername = prefix + usernameSignupField.getText();
-            
-            if (usernameSignupField.getText().length() != 3 || !usernameSignupField.getText().matches("\\d{3}")) {
-                JOptionPane.showMessageDialog(signupDialog, 
-                    "Username must be exactly 3 digits (e.g., 001, 123)", 
-                    "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-            
-            User newUser = new User(fullUsername, new String(passwordSignupField.getPassword()),
-                userType, nameField.getText(), phoneField.getText(), emailField.getText(),
-                stateField.getText(), countryField.getText(), petCombo.getSelectedItem().toString());
+            String fullUsername = userField.getText();
+            String agePreference = petTypeCombo.getSelectedItem().toString() + " | " + ageValueField.getText() + " " + ageUnitCombo.getSelectedItem().toString();
+
+            User newUser = new User(
+                fullUsername, new String(passField.getPassword()), 
+                typeCombo.getSelectedItem().toString(), nameField.getText(), 
+                phoneField.getText(), emailField.getText(),
+                stateField.getText(), countryField.getText(), agePreference
+            );
             
             if (DatabaseConnection.registerUser(newUser)) {
                 JOptionPane.showMessageDialog(signupDialog, 

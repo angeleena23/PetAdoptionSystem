@@ -13,7 +13,7 @@ public class DatabaseConnection {
     }
     
     public static User authenticateUser(String username, String password) {
-        String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT * FROM users WHERE user_id = ? AND password = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, username);
@@ -21,8 +21,7 @@ public class DatabaseConnection {
             ResultSet rs = stmt.executeQuery();
             if (rs.next()) {
                 User user = new User();
-                user.setUserId(rs.getInt("user_id"));
-                user.setUsername(rs.getString("username"));
+                user.setUsername(rs.getString("user_id")); 
                 user.setPassword(rs.getString("password"));
                 user.setUserType(rs.getString("user_type"));
                 user.setName(rs.getString("name"));
@@ -40,7 +39,7 @@ public class DatabaseConnection {
     }
     
     public static boolean registerUser(User user) {
-        String sql = "INSERT INTO users (username, password, user_type, name, phone, email, state, country, preferred_pet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (user_id, password, user_type, name, phone, email, state, country, preferred_pet) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, user.getUsername());
@@ -59,8 +58,9 @@ public class DatabaseConnection {
         return false;
     }
     
+    // USED FOR DONATOR PROFILE UPDATE
     public static boolean updateUser(User user) {
-        String sql = "UPDATE users SET name = ?, phone = ?, email = ?, state = ?, country = ?, preferred_pet = ? WHERE username = ?";
+        String sql = "UPDATE users SET name = ?, phone = ?, email = ?, state = ?, country = ?, preferred_pet = ? WHERE user_id = ?";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, user.getName());
@@ -77,16 +77,36 @@ public class DatabaseConnection {
         return false;
     }
     
+    // NEW METHOD FOR STAFF
+    public static boolean deleteUser(String username) {
+        // Only allow deletion of ADOPTER or DONATOR accounts
+        String sql = "DELETE FROM users WHERE user_id = ? AND user_type != 'STAFF'"; 
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            // Check for foreign key constraints (e.g., Donator has listed pets)
+            if (e.getMessage().contains("foreign key constraint")) {
+                // If a user (like a Donator) has related records, we can't delete them easily.
+                // In a real app, you would archive them, but for this project, we notify.
+                System.err.println("Cannot delete user due to existing related records (pets or requests).");
+                return false;
+            }
+            e.printStackTrace();
+        }
+        return false;
+    }
+    
     public static List<User> getAllUsers() {
         List<User> users = new ArrayList<>();
-        String sql = "SELECT * FROM users WHERE user_type != 'STAFF' ORDER BY username";
+        String sql = "SELECT * FROM users WHERE user_type != 'STAFF' ORDER BY user_id"; 
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
                 User user = new User();
-                user.setUserId(rs.getInt("user_id"));
-                user.setUsername(rs.getString("username"));
+                user.setUsername(rs.getString("user_id")); 
                 user.setUserType(rs.getString("user_type"));
                 user.setName(rs.getString("name"));
                 user.setPhone(rs.getString("phone"));
@@ -103,20 +123,21 @@ public class DatabaseConnection {
     }
     
     public static boolean addPet(Pet pet) {
-        String sql = "INSERT INTO pets (name, type, breed, age, gender, weight, medical_condition, trained, vaccination_status, donator_username, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO pets (name, species, breed, age, gender, vaccination_status, donator_id, image_path, status, size, color, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, pet.getName());
-            stmt.setString(2, pet.getType());
+            stmt.setString(2, pet.getType()); 
             stmt.setString(3, pet.getBreed());
             stmt.setInt(4, pet.getAge());
             stmt.setString(5, pet.getGender());
-            stmt.setDouble(6, pet.getWeight());
-            stmt.setString(7, pet.getMedicalCondition());
-            stmt.setBoolean(8, pet.isTrained());
-            stmt.setString(9, pet.getVaccinationStatus());
-            stmt.setString(10, pet.getDonatorUsername());
-            stmt.setString(11, pet.getImagePath());
+            stmt.setString(6, pet.getVaccinationStatus());
+            stmt.setString(7, pet.getDonatorUsername());
+            stmt.setString(8, ""); // Set image_path to empty string
+            stmt.setString(9, "AVAILABLE"); // Set default status
+            stmt.setString(10, "UNKNOWN"); // Set default size
+            stmt.setString(11, "UNKNOWN"); // Set default color
+            stmt.setString(12, pet.getMedicalCondition());
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -142,7 +163,7 @@ public class DatabaseConnection {
     
     public static List<Pet> getPetsByDonator(String donatorUsername) {
         List<Pet> pets = new ArrayList<>();
-        String sql = "SELECT * FROM pets WHERE donator_username = ? ORDER BY pet_id";
+        String sql = "SELECT * FROM pets WHERE donator_id = ? ORDER BY pet_id"; 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, donatorUsername);
@@ -158,12 +179,12 @@ public class DatabaseConnection {
     }
     
     public static boolean createAdoptionRequest(AdoptionRequest request) {
-        String sql = "INSERT INTO adoption_requests (adopter_username, pet_id, donator_username) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO adoption_requests (adopter_id, pet_id, status) VALUES (?, ?, ?)"; 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, request.getAdopterUsername());
             stmt.setInt(2, request.getPetId());
-            stmt.setString(3, request.getDonatorUsername());
+            stmt.setString(3, request.getStatus());
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             e.printStackTrace();
@@ -173,10 +194,10 @@ public class DatabaseConnection {
     
     public static List<AdoptionRequest> getAdoptionRequestsByAdopter(String adopterUsername) {
         List<AdoptionRequest> requests = new ArrayList<>();
-        String sql = "SELECT ar.*, p.name as pet_name, p.type as pet_type, p.breed as pet_breed " +
+        String sql = "SELECT ar.*, p.name as pet_name, p.species as pet_type, p.breed as pet_breed, p.donator_id " +
                      "FROM adoption_requests ar " +
                      "JOIN pets p ON ar.pet_id = p.pet_id " +
-                     "WHERE ar.adopter_username = ? ORDER BY ar.request_date DESC";
+                     "WHERE ar.adopter_id = ? ORDER BY ar.request_date DESC"; 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, adopterUsername);
@@ -193,11 +214,11 @@ public class DatabaseConnection {
     
     public static List<AdoptionRequest> getAdoptionRequestsByDonator(String donatorUsername) {
         List<AdoptionRequest> requests = new ArrayList<>();
-        String sql = "SELECT ar.*, p.name as pet_name, p.type as pet_type, p.breed as pet_breed, u.name as adopter_name " +
+        String sql = "SELECT ar.*, p.name as pet_name, p.species as pet_type, p.breed as pet_breed, u.name as adopter_name, p.donator_id " +
                      "FROM adoption_requests ar " +
                      "JOIN pets p ON ar.pet_id = p.pet_id " +
-                     "JOIN users u ON ar.adopter_username = u.username " +
-                     "WHERE ar.donator_username = ? ORDER BY ar.request_date DESC";
+                     "JOIN users u ON ar.adopter_id = u.user_id " + 
+                     "WHERE p.donator_id = ? ORDER BY ar.request_date DESC"; 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, donatorUsername);
@@ -215,10 +236,10 @@ public class DatabaseConnection {
     
     public static List<AdoptionRequest> getAllAdoptionRequests() {
         List<AdoptionRequest> requests = new ArrayList<>();
-        String sql = "SELECT ar.*, p.name as pet_name, p.type as pet_type, p.breed as pet_breed, u.name as adopter_name " +
+        String sql = "SELECT ar.*, p.name as pet_name, p.species as pet_type, p.breed as pet_breed, u.name as adopter_name, p.donator_id " +
                      "FROM adoption_requests ar " +
                      "JOIN pets p ON ar.pet_id = p.pet_id " +
-                     "JOIN users u ON ar.adopter_username = u.username " +
+                     "JOIN users u ON ar.adopter_id = u.user_id " + 
                      "ORDER BY ar.request_date DESC";
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement();
@@ -263,26 +284,24 @@ public class DatabaseConnection {
         Pet pet = new Pet();
         pet.setPetId(rs.getInt("pet_id"));
         pet.setName(rs.getString("name"));
-        pet.setType(rs.getString("type"));
+        pet.setType(rs.getString("species"));
         pet.setBreed(rs.getString("breed"));
         pet.setAge(rs.getInt("age"));
         pet.setGender(rs.getString("gender"));
-        pet.setWeight(rs.getDouble("weight"));
-        pet.setMedicalCondition(rs.getString("medical_condition"));
-        pet.setTrained(rs.getBoolean("trained"));
         pet.setVaccinationStatus(rs.getString("vaccination_status"));
-        pet.setDonatorUsername(rs.getString("donator_username"));
+        pet.setDonatorUsername(rs.getString("donator_id"));
         pet.setImagePath(rs.getString("image_path"));
         pet.setStatus(rs.getString("status"));
+        pet.setMedicalCondition(rs.getString("description"));
         return pet;
     }
     
     private static AdoptionRequest createRequestFromResultSet(ResultSet rs) throws SQLException {
         AdoptionRequest request = new AdoptionRequest();
         request.setRequestId(rs.getInt("request_id"));
-        request.setAdopterUsername(rs.getString("adopter_username"));
+        request.setAdopterUsername(rs.getString("adopter_id")); 
         request.setPetId(rs.getInt("pet_id"));
-        request.setDonatorUsername(rs.getString("donator_username"));
+        request.setDonatorUsername(rs.getString("donator_id")); 
         request.setStatus(rs.getString("status"));
         request.setRequestDate(rs.getTimestamp("request_date"));
         request.setPetName(rs.getString("pet_name"));
